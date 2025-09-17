@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V5 KeabBAAN SCH</title> <!-- จะถูกอัพเดทด้วย JavaScript -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://fastly.jsdelivr.net/npm/compressorjs@1.2.1/dist/compressor.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Mobile Optimization -->
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#4F46E5">
+    
+    <!-- Image Loading Optimization -->
+    <link rel="preconnect" href="https://lh3.googleusercontent.com">
+    <link rel="preconnect" href="https://drive.google.com">
+    
+    <?!= include('css'); ?>
+</head>
+<body class="bg-gray-50 min-h-screen font-prompt">
+    <!-- Modern Header with Mobile Support -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white shadow-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Main Header Row -->
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo & Title Section -->
+                <div class="flex items-center space-x-3 flex-shrink-0">
+                    <div class="relative">
+
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h1 id="mainTitle" class="text-lg md:text-2xl font-bold text-white truncate">
+                            V5 KeabBAAN SCH
+                        </h1>
+                        <p id="mainSubtitle" class="text-xs md:text-sm text-white/80 truncate hidden sm:block">
+                            ระบบแจ้งปัญหาและติดตามงาน
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-3">
+                    <button onclick="openTrackingModal()" 
+                            class="nav-btn bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40">
+                        <i class="fas fa-search"></i>
+                        <span>ติดตามงาน</span>
+                    </button>
+                    
+                    <button onclick="scrollToReportForm()" 
+                            class="nav-btn bg-green-500/90 hover:bg-green-500 border border-green-400/50 hover:border-green-300">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>แจ้งปัญหา</span>
+                    </button>
+                    
+                    <button id="adminBtn" onclick="openAdminLogin()" 
+                            class="nav-btn bg-yellow-500/90 hover:bg-yellow-500 border border-yellow-400/50 hover:border-yellow-300">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin</span>
+                    </button>
+                    
+                    <button id="logoutBtn" onclick="adminLogout()" 
+                            class="nav-btn bg-red-500/90 hover:bg-red-500 border border-red-400/50 hover:border-red-300 hidden">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+<div id="mobileMenu" class="md:hidden bg-black/20 backdrop-blur-sm border-t border-white/10 hidden">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+        <div class="space-y-3">
+            <button onclick="openTrackingModal(); closeMobileMenu();" 
+                    class="mobile-nav-btn bg-white/10 hover:bg-white/20 border border-white/20">
+                <i class="fas fa-search text-lg"></i>
+                <span>ติดตามงาน</span>
+            </button>
+            
+            <button onclick="scrollToReportForm(); closeMobileMenu();" 
+                    class="mobile-nav-btn bg-green-500/90 hover:bg-green-500 border border-green-400/50">
+                <i class="fas fa-plus-circle text-lg"></i>
+                <span>แจ้งปัญหา</span>
+            </button>
+            
+            <!-- ปุ่ม Admin - แสดงเมื่อยังไม่ได้ login -->
+            <button id="adminBtnMobile" onclick="openAdminLogin(); closeMobileMenu();" 
+                    class="mobile-nav-btn bg-yellow-500/90 hover:bg-yellow-500 border border-yellow-400/50">
+                <i class="fas fa-user-shield text-lg"></i>
+                <span>Admin</span>
+            </button>
+            
+            <!-- ปุ่ม Admin Panel - แสดงเมื่อ login แล้ว -->
+            <button id="adminPanelBtnMobile" onclick="showAdminSection(); closeMobileMenu();" 
+                    class="mobile-nav-btn bg-blue-500/90 hover:bg-blue-500 border border-blue-400/50 hidden">
+                <i class="fas fa-cog text-lg"></i>
+                <span>Admin Panel</span>
+            </button>
+            
+            <!-- ปุ่ม Logout - แสดงเมื่อ login แล้ว -->
+            <button id="logoutBtnMobile" onclick="adminLogout(); closeMobileMenu();" 
+                    class="mobile-nav-btn bg-red-500/90 hover:bg-red-500 border border-red-400/50 hidden">
+                <i class="fas fa-sign-out-alt text-lg"></i>
+                <span>ออกจากระบบ</span>
+            </button>
+        </div>
+    </div>
+</div>
+    </header>
+
+    <!-- Status Bar (แสดงสถานะต่างๆ) -->
+    <div id="statusBar" class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-10">
+                <!-- Current User Info -->
+                <div id="userInfo" class="flex items-center space-x-2 text-sm text-gray-600 hidden">
+                    <i class="fas fa-user-circle text-green-500"></i>
+                    <span>เข้าสู่ระบบแล้ว: </span>
+                    <span id="currentUserName" class="font-medium text-gray-800"></span>
+                    <span class="text-gray-400">|</span>
+                    <span id="currentUserRole" class="text-blue-600"></span>
+                </div>
+
+                <!-- System Status -->
+                <div class="flex items-center space-x-4 text-sm">
+                    <div id="systemStatus" class="flex items-center space-x-1">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-gray-600">ระบบพร้อมใช้งาน</span>
+                    </div>
+                    <div id="currentTime" class="text-gray-500 hidden sm:block"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Mode Banner -->
+    <div id="maintenanceBanner" class="bg-red-600 text-white hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-center py-2">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-exclamation-triangle animate-pulse"></i>
+                    <span class="text-sm font-medium">ระบบอยู่ในโหมดปิดปรับปรุง - การใช้งานอาจมีข้อจำกัด</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Bar (มือถือ) -->
+    <div id="quickActionsBar" class="md:hidden bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-around py-3">
+                <button onclick="scrollToReportForm()" 
+                        class="flex flex-col items-center space-y-1 text-green-600 hover:text-green-700 transition-colors">
+                    <i class="fas fa-plus-circle text-xl"></i>
+                    <span class="text-xs font-medium">แจ้งปัญหา</span>
+                </button>
+                
+                <button onclick="openTrackingModal()" 
+                        class="flex flex-col items-center space-y-1 text-blue-600 hover:text-blue-700 transition-colors">
+                    <i class="fas fa-search text-xl"></i>
+                    <span class="text-xs font-medium">ติดตามงาน</span>
+                </button>
+                
+                <button onclick="scrollToTop()" 
+                        class="flex flex-col items-center space-y-1 text-purple-600 hover:text-purple-700 transition-colors">
+                    <i class="fas fa-arrow-up text-xl"></i>
+                    <span class="text-xs font-medium">กลับด้านบน</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Custom Navigation Button Styles */
+        .nav-btn {
+            @apply px-4 py-2 rounded-lg transition-all duration-200 flex items-center space-x-2 text-sm font-medium;
+            @apply transform hover:scale-105 active:scale-95;
+        }
+        
+        .mobile-nav-btn {
+            @apply w-full px-4 py-3 rounded-lg transition-all duration-200 flex items-center space-x-3 text-white;
+            @apply transform active:scale-95;
+        }
+        
+        /* Header Gradient Animation */
+        .gradient-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 768px) {
+            .nav-btn span {
+                display: none;
+            }
+            
+            .nav-btn {
+                @apply px-3 py-2;
+            }
+        }
+    </style>
+
+    <script>
+        // Mobile Menu Functions
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const icon = menuBtn.querySelector('i');
+            
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                mobileMenu.classList.add('hidden');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        }
+
+        function closeMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const icon = menuBtn.querySelector('i');
+            
+            mobileMenu.classList.add('hidden');
+            icon.classList.remove('fa-times');
+            icon.classList.add('fa-bars');
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Update current time
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('th-TH', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        // User info management
+        function updateUserInfo(username, role) {
+            if (username && role) {
+                document.getElementById('currentUserName').textContent = username;
+                document.getElementById('currentUserRole').textContent = role;
+                document.getElementById('userInfo').classList.remove('hidden');
+                
+                // แสดงปุ่ม logout, ซ่อนปุ่ม admin
+                document.getElementById('logoutBtn').classList.remove('hidden');
+                document.getElementById('logoutBtnMobile').classList.remove('hidden');
+                document.getElementById('adminBtn').classList.add('hidden');
+                document.getElementById('adminBtnMobile').classList.add('hidden');
+            } else {
+                document.getElementById('userInfo').classList.add('hidden');
+                
+                // ซ่อนปุ่ม logout, แสดงปุ่ม admin
+                document.getElementById('logoutBtn').classList.add('hidden');
+                document.getElementById('logoutBtnMobile').classList.add('hidden');
+                document.getElementById('adminBtn').classList.remove('hidden');
+                document.getElementById('adminBtnMobile').classList.remove('hidden');
+            }
+        }
+
+        // ฟังก์ชันอัพเดทชื่อเว็บ
+        function updateAppTitle(appName) {
+            if (appName && appName.trim()) {
+                document.title = appName;
+                document.getElementById('mainTitle').textContent = appName;
+                document.getElementById('mainSubtitle').textContent = 'ระบบแจ้งปัญหาและติดตามงาน';
+                console.log('App title updated to:', appName);
+            }
+        }
+
+        // ฟังก์ชันโหลดการตั้งค่าเริ่มต้น
+        function loadInitialConfig() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success && result.data) {
+                        if (result.data.app_name) {
+                            updateAppTitle(result.data.app_name);
+                        }
+                        
+                        if (result.data.maintenance_mode) {
+                            document.getElementById('maintenanceBanner').classList.remove('hidden');
+                            document.getElementById('systemStatus').innerHTML = `
+                                <div class="w-2 h-2 bg-red-400 rounded-full animate-pulse"></div>
+                                <span class="text-red-600">ระบบปิดปรับปรุง</span>
+                            `;
+                        }
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.log('Cannot load initial config:', error);
+                })
+                .getSystemConfigPublic();
+        }
+
+        // Event Listeners
+        document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            
+            if (!mobileMenu.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
+                closeMobileMenu();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialConfig();
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Public Form Section -->
+        <div id="publicSection" class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">แจ้งปัญหา/ข้อขัดข้อง</h2>
+                    <p class="text-gray-600">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อความรวดเร็วในการดำเนินการ</p>
+                </div>
+
+                <form id="reportForm" class="space-y-6">
+                    <!-- Subject Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-clipboard-list mr-2 text-indigo-600"></i>ประเภทปัญหา
+                        </label>
+                        <select id="subject" name="subject" required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            <option value="">เลือกประเภทปัญหา</option>
+                            <option value="🧹ความสะอาด,ขยะ">🧹 ความสะอาด, ขยะ</option>
+                            <option value="🧴เครื่องแอลกอฮอล์เจล">🧴 เครื่องแอลกอฮอล์เจล</option>
+                            <option value="🫧เครื่องสบู่ล้างมือ">🫧 เครื่องสบู่ล้างมือ</option>
+                            <option value="🔌/🚰ไฟฟ้า,ประปา">🔌 ไฟฟ้า, ประปา</option>
+                            <option value="🛗ลิฟท์,บันไดเลื่อน">🛗 ลิฟท์, บันไดเลื่อน</option>
+                            <option value="🏢อาคารสถานที่ชำรุด">🏢 อาคารสถานที่ชำรุด</option>
+                            <option value="⚙️เครื่องมือแพทย์">⚙️ เครื่องมือแพทย์</option>
+                            <option value="🔊กลิ่น,เสียง,สัตว์">🔊 กลิ่น, เสียง, สัตว์</option>
+                            <option value="🗂️อื่นๆ">🗂️ อื่นๆ</option>
+                        </select>
+                    </div>
+
+                    <!-- Building and Location -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-building mr-2 text-indigo-600"></i>อาคาร
+                            </label>
+                            <select id="building" name="building" required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">เลือกอาคาร</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marker-alt mr-2 text-indigo-600"></i>สถานที่
+                            </label>
+                            <select id="location" name="location" required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">เลือกสถานที่</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-comment-alt mr-2 text-indigo-600"></i>รายละเอียดเพิ่มเติม
+                        </label>
+                        <textarea id="details" name="details" rows="3" 
+                                  placeholder="อธิบายปัญหาให้ชัดเจน..."
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"></textarea>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-camera mr-2 text-indigo-600"></i>รูปภาพประกอบ
+                        </label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-500 transition-colors">
+                            <input type="file" id="imageFile" accept="image/*" class="hidden" onchange="handleImageUpload(this)">
+                            <div id="uploadArea" onclick="document.getElementById('imageFile').click();" class="cursor-pointer">
+                                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                <p class="text-gray-600">คลิกเพื่ออัพโหลดรูปภาพ</p>
+                                <p class="text-sm text-gray-400">รองรับไฟล์ JPG, PNG (แนะนำขนาดไม่เกิน 5MB)</p>
+                            </div>
+                            <div id="imagePreview" class="hidden mt-4">
+                                <img id="previewImg" class="max-w-full h-48 object-contain mx-auto rounded-lg">
+                                <button type="button" onclick="removeImage()" 
+                                        class="mt-2 text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash mr-1"></i>ลบรูปภาพ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number - แก้ไขให้ไม่บังคับ -->
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">
+        <i class="fas fa-phone mr-2 text-indigo-600"></i>เบอร์โทรติดต่อ (ไม่บังคับ - สำหรับติดตาม)
+    </label>
+    <input type="tel" id="tel" name="tel" 
+           placeholder="เช่น 081-234-5678 (สามารถข้ามได้)"
+           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    <p class="text-xs text-gray-500 mt-1">
+        <i class="fas fa-info-circle mr-1"></i>
+        หากไม่ใส่เบอร์โทร จะไม่สามารถติดตามงานได้ แต่ยังสามารถแจ้งปัญหาได้ปกติ
+    </p>
+</div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105">
+                        <i class="fas fa-paper-plane mr-2"></i>ส่งการแจ้งปัญหา
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="adminSection" class="hidden">
+            <!-- Admin Navigation Tabs -->
+            <div class="bg-white rounded-xl card-shadow mb-6">
+                <div class="flex items-center justify-between p-6 border-b">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-user-shield mr-2 text-yellow-500"></i>ระบบจัดการ Admin
+                    </h2>
+                    <div class="text-sm text-gray-600">
+                        ผู้ใช้: <span id="currentUser" class="font-medium"></span>
+                        <span class="ml-2 text-xs">(<span id="currentRole"></span>)</span>
+                    </div>
+                </div>
+                
+                <div class="flex border-b">
+                    <button id="tabRecords" onclick="switchTab('records')" 
+                            class="nav-tab px-6 py-3 text-sm font-medium active">
+                        <i class="fas fa-list mr-2"></i>จัดการงาน
+                    </button>
+                    <button id="tabDashboard" onclick="switchTab('dashboard')" 
+                            class="nav-tab px-6 py-3 text-sm font-medium">
+                        <i class="fas fa-chart-pie mr-2"></i>แดชบอร์ด
+                    </button>
+                    <button id="tabReports" onclick="switchTab('reports')" 
+                            class="nav-tab px-6 py-3 text-sm font-medium">
+                        <i class="fas fa-chart-bar mr-2"></i>รายงาน
+                    </button>
+                    <button id="tabUsers" onclick="switchTab('users')" 
+                            class="nav-tab px-6 py-3 text-sm font-medium">
+                        <i class="fas fa-users mr-2"></i>จัดการผู้ใช้
+                    </button>
+                    <button id="tabConfig" onclick="switchTab('config')" 
+                            class="nav-tab px-6 py-3 text-sm font-medium">
+                        <i class="fas fa-cog mr-2"></i>ตั้งค่าระบบ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Records Management Tab -->
+            <div id="recordsTab" class="tab-content">
+                <!-- Admin Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4 dashboard-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-red-600 text-sm font-medium">รอดำเนินการ</p>
+                                <p class="text-2xl font-bold text-red-700" id="waitingCount">0</p>
+                            </div>
+                            <i class="fas fa-clock text-red-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 dashboard-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-600 text-sm font-medium">กำลังดำเนินการ</p>
+                                <p class="text-2xl font-bold text-blue-700" id="onsiteCount">0</p>
+                            </div>
+                            <i class="fas fa-tools text-blue-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 dashboard-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-green-600 text-sm font-medium">เสร็จสิ้น</p>
+                                <p class="text-2xl font-bold text-green-700" id="completedCount">0</p>
+                            </div>
+                            <i class="fas fa-check-circle text-green-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 dashboard-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-indigo-600 text-sm font-medium">งานทั้งหมด</p>
+                                <p class="text-2xl font-bold text-indigo-700" id="totalCount">0</p>
+                            </div>
+                            <i class="fas fa-clipboard-list text-indigo-400 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search and Filter Section -->
+                <div class="bg-white rounded-xl card-shadow mb-6">
+                    <div class="p-6 border-b">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                            <h3 class="text-lg font-semibold text-gray-800">
+                                <i class="fas fa-list mr-2 text-indigo-600"></i>รายการงานทั้งหมด
+                            </h3>
+                            
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <!-- Search Box -->
+                                <div class="relative">
+                                    <input type="text" id="searchBox" placeholder="ค้นหาด้วยรหัส, ประเภท, สถานที่..." 
+                                           class="w-full sm:w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                                
+                                <!-- Status Filter -->
+                                <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                    <option value="">ทุกสถานะ</option>
+                                    <option value="🟠รอดำเนินการ">🟠 รอดำเนินการ</option>
+                                    <option value="🔵สำรวจหน้างาน/แก้ไข">🔵 กำลังดำเนินการ</option>
+                                    <option value="🟢จบงาน">🟢 เสร็จสิ้น</option>
+                                </select>
+                                
+                                <!-- Refresh Button -->
+                                <button onclick="loadAdminData()" 
+                                        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors">
+                                    <i class="fas fa-sync-alt mr-2"></i>รีเฟรช
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Records Cards View -->
+                    <div class="p-6">
+                        <div id="recordsContainer" class="space-y-4">
+                            <!-- Records will be populated here -->
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div id="paginationContainer" class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+                            <div class="text-sm text-gray-600">
+                                แสดง <span id="recordsRange">0-0</span> จากทั้งหมด <span id="totalRecords">0</span> รายการ
+                            </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                <button id="prevPageBtn" onclick="changePage(-1)" 
+                                        class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i class="fas fa-chevron-left mr-1"></i>ก่อนหน้า
+                                </button>
+                                
+                                <div id="pageNumbers" class="flex items-center space-x-1">
+                                    <!-- Page numbers will be populated here -->
+                                </div>
+                                
+                                <button id="nextPageBtn" onclick="changePage(1)" 
+                                        class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                    ถัดไป<i class="fas fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+           <div id="dashboardTab" class="tab-content hidden">
+               <!-- Dashboard Stats Cards -->
+               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                   <div class="bg-white rounded-xl card-shadow p-6 dashboard-card">
+                       <div class="flex items-center justify-between">
+                           <div>
+                               <p class="text-gray-600 text-sm font-medium">งานทั้งหมด</p>
+                               <p class="text-3xl font-bold text-gray-800" id="dashTotalCount">0</p>
+                           </div>
+                           <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                               <i class="fas fa-clipboard-list text-indigo-600 text-xl"></i>
+                           </div>
+                       </div>
+                   </div>
+                   
+                   <div class="bg-white rounded-xl card-shadow p-6 dashboard-card">
+                       <div class="flex items-center justify-between">
+                           <div>
+                               <p class="text-gray-600 text-sm font-medium">คะแนนเฉลี่ย</p>
+                               <p class="text-3xl font-bold text-yellow-600" id="dashAvgRating">0</p>
+                           </div>
+                           <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                               <i class="fas fa-star text-yellow-600 text-xl"></i>
+                           </div>
+                       </div>
+                   </div>
+                   
+                   <div class="bg-white rounded-xl card-shadow p-6 dashboard-card">
+                       <div class="flex items-center justify-between">
+                           <div>
+                               <p class="text-gray-600 text-sm font-medium">เวลาตอบสนองเฉลี่ย</p>
+                               <p class="text-3xl font-bold text-blue-600" id="dashAvgResponse">0</p>
+                               <p class="text-xs text-gray-500">ชั่วโมง</p>
+                           </div>
+                           <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                               <i class="fas fa-clock text-blue-600 text-xl"></i>
+                           </div>
+                       </div>
+                   </div>
+                   
+                   <div class="bg-white rounded-xl card-shadow p-6 dashboard-card">
+                       <div class="flex items-center justify-between">
+                           <div>
+                               <p class="text-gray-600 text-sm font-medium">อัตราเสร็จสิ้น</p>
+                               <p class="text-3xl font-bold text-green-600" id="dashCompletionRate">0%</p>
+                           </div>
+                           <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                               <i class="fas fa-percentage text-green-600 text-xl"></i>
+                           </div>
+                       </div>
+                   </div>
+               </div>
+
+               <!-- Charts Row -->
+               <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                   <!-- Problem Types Chart -->
+                   <div class="bg-white rounded-xl card-shadow p-6">
+                       <h3 class="text-lg font-semibold text-gray-800 mb-4">ประเภทปัญหา</h3>
+                       <div class="chart-container">
+                           <canvas id="problemTypesChart"></canvas>
+                       </div>
+                   </div>
+                   
+                   <!-- Rating Distribution Chart -->
+                   <div class="bg-white rounded-xl card-shadow p-6">
+                       <h3 class="text-lg font-semibold text-gray-800 mb-4">การกระจายคะแนน</h3>
+                       <div class="chart-container">
+                           <canvas id="ratingChart"></canvas>
+                       </div>
+                   </div>
+               </div>
+
+               <!-- Monthly Trends Chart -->
+               <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                   <h3 class="text-lg font-semibold text-gray-800 mb-4">แนวโน้มรายเดือน</h3>
+                   <div class="chart-container">
+                       <canvas id="monthlyTrendsChart"></canvas>
+                   </div>
+               </div>
+
+               <!-- Building Stats -->
+               <div class="bg-white rounded-xl card-shadow p-6">
+                   <h3 class="text-lg font-semibold text-gray-800 mb-4">สถิติตามอาคาร</h3>
+                   <div id="buildingStatsContent">
+                       <!-- Building stats will be populated here -->
+                   </div>
+               </div>
+           </div>
+
+           <!-- Reports Tab -->
+           <div id="reportsTab" class="tab-content hidden">
+               <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                   <h3 class="text-lg font-semibold text-gray-800 mb-4">สร้างรายงาน</h3>
+                   
+                   <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                       <div>
+                           <label class="block text-sm font-medium text-gray-700 mb-2">ประเภทรายงาน</label>
+                           <select id="reportType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                               <option value="summary">สรุปภาพรวม</option>
+                               <option value="performance">ประสิทธิภาพการทำงาน</option>
+                               <option value="satisfaction">ความพึงพอใจ</option>
+                               <option value="location">สถิติตามสถานที่</option>
+                           </select>
+                       </div>
+                       
+                       <div>
+                           <label class="block text-sm font-medium text-gray-700 mb-2">วันที่เริ่มต้น</label>
+                           <input type="date" id="reportDateFrom" 
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                       </div>
+                       
+                       <div>
+                           <label class="block text-sm font-medium text-gray-700 mb-2">วันที่สิ้นสุด</label>
+                           <input type="date" id="reportDateTo" 
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                       </div>
+                       
+                       <div class="flex items-end">
+                           <button onclick="generateReport()" 
+                                   class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg transition-colors">
+                               <i class="fas fa-chart-line mr-2"></i>สร้างรายงาน
+                           </button>
+                       </div>
+                   </div>
+               </div>
+
+               <!-- Report Results -->
+               <div id="reportResults" class="hidden">
+                   <!-- Report content will be populated here -->
+               </div>
+           </div>
+
+           <!-- Users Management Tab -->
+           <div id="usersTab" class="tab-content hidden">
+               <div class="bg-white rounded-xl card-shadow">
+                   <div class="flex items-center justify-between p-6 border-b">
+                       <h3 class="text-lg font-semibold text-gray-800">จัดการผู้ใช้งาน</h3>
+                       <button onclick="openAddUserModal()" 
+                               class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors">
+                           <i class="fas fa-plus mr-2"></i>เพิ่มผู้ใช้
+                       </button>
+                   </div>
+                   
+                   <div class="overflow-x-auto">
+                       <table class="min-w-full bg-white">
+                           <thead class="bg-gray-50">
+                               <tr>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ชื่อผู้ใช้</th>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ชื่อ-นามสกุล</th>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">บทบาท</th>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สิทธิ์</th>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สถานะ</th>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">เข้าสู่ระบบล่าสุด</th>
+                                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">จัดการ</th>
+                               </tr>
+                           </thead>
+                           <tbody id="usersTableBody" class="bg-white divide-y divide-gray-200">
+                               <!-- Users will be populated here -->
+                           </tbody>
+                       </table>
+                   </div>
+               </div>
+           </div>
+
+           <!-- Edit User Modal -->
+<div id="editUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-user-edit mr-2 text-blue-600"></i>แก้ไขผู้ใช้
+                </h3>
+                <button onclick="closeEditUserModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="editUserForm" onsubmit="handleEditUser(event)">
+                <input type="hidden" id="editUserId">
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อผู้ใช้</label>
+                        <input type="text" id="editUsername" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อ-นามสกุล</label>
+                        <input type="text" id="editName" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">รหัสผ่านใหม่</label>
+                        <input type="password" id="editPassword" 
+                               placeholder="เว้นว่างไว้หากไม่ต้องการเปลี่ยน"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">หากไม่ต้องการเปลี่ยนรหัสผ่าน ให้เว้นว่างไว้</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">บทบาท</label>
+                        <select id="editRole" required 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="">เลือกบทบาท</option>
+                            <option value="admin">ผู้ดูแลระบบ</option>
+                            <option value="fms">ผู้จัดการสิ่งอำนวยความสะดวก</option>
+                            <option value="manager">ผู้จัดการ</option>
+                            <option value="staff">เจ้าหน้าที่</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">สิทธิ์การใช้งาน</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="edit-permission-checkbox" value="view_all" 
+                                       class="w-4 h-4 text-blue-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">ดูข้อมูลทั้งหมด</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="edit-permission-checkbox" value="update_records" 
+                                       class="w-4 h-4 text-blue-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">แก้ไขข้อมูลงาน</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="edit-permission-checkbox" value="view_reports" 
+                                       class="w-4 h-4 text-blue-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">ดูรายงาน</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="edit-permission-checkbox" value="view_dashboard" 
+                                       class="w-4 h-4 text-blue-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">ดูแดชบอร์ด</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="edit-permission-checkbox" value="manage_users" 
+                                       class="w-4 h-4 text-blue-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">จัดการผู้ใช้</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="edit-permission-checkbox" value="manage_config" 
+                                       class="w-4 h-4 text-blue-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">จัดการการตั้งค่า</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeEditUserModal()" 
+                            class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-times mr-2"></i>ยกเลิก
+                    </button>
+                    <button type="submit" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-save mr-2"></i>บันทึกการแก้ไข
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+           <!-- Config Tab -->
+<div id="configTab" class="tab-content hidden">
+    <div class="bg-white rounded-xl card-shadow p-6">
+        <!-- Config Navigation -->
+<div class="flex border-b border-gray-200 mb-6">
+    <button id="configTabLocations" onclick="switchConfigTab('locations')" 
+            class="config-nav-tab px-6 py-3 text-sm font-medium active border-b-2 border-indigo-500 text-indigo-600">
+        <i class="fas fa-map-marker-alt mr-2"></i>จัดการอาคาร/สถานที่
+    </button>
+    <button id="configTabSettings" onclick="switchConfigTab('settings')" 
+            class="config-nav-tab px-6 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+        <i class="fas fa-cog mr-2"></i>ตั้งค่าระบบ
+    </button>
+</div>
+        
+        <!-- Locations Management Tab -->
+        <div id="locationsConfigTab" class="config-tab-content">
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">จัดการอาคาร/สถานที่</h3>
+                <p class="text-gray-600">เพิ่ม แก้ไข ลบ ข้อมูลอาคารและสถานที่สำหรับการแจ้งปัญหา</p>
+            </div>
+            
+            <!-- Statistics -->
+            <div id="locationsStats"></div>
+            
+            <!-- Locations Container -->
+            <div id="locationsContainer">
+                <div class="text-center py-8">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                    <p class="text-gray-600">กำลังโหลดข้อมูลสถานที่...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+<div id="settingsConfigTab" class="config-tab-content hidden">
+    <div class="mb-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">ตั้งค่าระบบ</h3>
+        <p class="text-gray-600">จัดการการตั้งค่าทั่วไปของระบบ</p>
+    </div>
+    
+    <form id="configForm" class="space-y-6">
+        <!-- General Settings -->
+        <div class="border-b border-gray-200 pb-6">
+            <h4 class="text-md font-medium text-gray-800 mb-4">การตั้งค่าทั่วไป</h4>
+            
+            <div class="space-y-6">
+                <!-- Logo Upload Section -->
+                <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">
+                        <i class="fas fa-image text-purple-500 mr-2"></i>
+                        โลโก้ระบบ
+                    </label>
+                    
+                    <div class="flex items-start space-x-4">
+                        <!-- Current Logo Display -->
+                        <div class="flex-shrink-0">
+                            <div id="currentLogoContainer" class="w-32 h-32 border-2 border-gray-300 border-dashed rounded-lg flex items-center justify-center bg-gray-50 logo-upload-area">
+                                <div id="currentLogo" class="text-center">
+                                    <i class="fas fa-image text-gray-400 text-3xl mb-2"></i>
+                                    <p class="text-xs text-gray-500">ไม่มีโลโก้</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Upload Controls -->
+                        <div class="flex-1">
+                            <div class="space-y-3">
+                                <!-- File Input -->
+                                <div>
+                                    <input type="file" id="logoUpload" accept="image/*" 
+                                           class="hidden" onchange="handleLogoUpload(event)">
+                                    <button type="button" onclick="$('#logoUpload').click()" 
+                                            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-all duration-200 inline-flex items-center transform hover:scale-105">
+                                        <i class="fas fa-upload mr-2"></i>
+                                        เลือกโลโก้
+                                    </button>
+                                    <button type="button" onclick="removeLogo()" 
+                                            id="removeLogoBtn" style="display: none;"
+                                            class="ml-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-all duration-200 inline-flex items-center transform hover:scale-105">
+                                        <i class="fas fa-trash mr-2"></i>
+                                        ลบโลโก้
+                                    </button>
+                                </div>
+                                
+                                <!-- Upload Info -->
+                                <div class="bg-white rounded-lg p-3 border border-purple-100">
+                                    <h5 class="text-sm font-medium text-purple-800 mb-2">
+                                        <i class="fas fa-info-circle mr-1"></i>
+                                        ข้อมูลการอัพโหลด
+                                    </h5>
+                                    <div class="text-sm text-gray-600 space-y-1">
+                                        <p><i class="fas fa-file-image text-blue-500 mr-2"></i> รองรับไฟล์: JPG, PNG, GIF</p>
+                                        <p><i class="fas fa-ruler-combined text-green-500 mr-2"></i> ขนาดแนะนำ: 200x200 พิกเซล</p>
+                                        <p><i class="fas fa-weight text-orange-500 mr-2"></i> ขนาดไฟล์: ไม่เกิน 2MB</p>
+                                        <p><i class="fas fa-magic text-purple-500 mr-2"></i> ระบบจะปรับขนาดอัตโนมัติ</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Upload Progress -->
+                                <div id="logoUploadProgress" class="hidden">
+                                    <div class="bg-gray-200 rounded-full h-3 overflow-hidden">
+                                        <div id="logoProgressBar" class="bg-gradient-to-r from-purple-500 to-purple-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                    <p class="text-sm text-purple-600 mt-2 flex items-center">
+                                        <i class="fas fa-spinner fa-spin mr-2"></i>
+                                        กำลังอัพโหลดโลโก้...
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- App Settings Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- App Name -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-tag text-blue-500 mr-1"></i>
+                            ชื่อแอปพลิเคชัน *
+                        </label>
+                        <input type="text" id="configAppName" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                               placeholder="ระบบแจ้งซ่อม">
+                        <p class="text-xs text-gray-500 mt-1">ชื่อที่จะแสดงในหน้าเว็บไซต์</p>
+                    </div>
+                    
+                    <!-- Folder ID -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-folder text-yellow-500 mr-1"></i>
+                            Folder ID (Google Drive)
+                        </label>
+                        <input type="text" id="configFolderId" 
+                               placeholder="เช่น 1ABC123def456GHI789jkl"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500 mt-1">ID ของ Google Drive Folder สำหรับเก็บรูปภาพ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notification Settings -->
+        <div class="border-b border-gray-200 pb-6">
+            <h4 class="text-md font-medium text-gray-800 mb-4">การแจ้งเตือน</h4>
+            
+            <div class="space-y-4">
+                <!-- Enable Notifications -->
+                <div class="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-bell text-blue-600 text-xl mr-3"></i>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">เปิดใช้งานการแจ้งเตือน</label>
+                            <p class="text-xs text-gray-500">แจ้งเตือนผ่าน Telegram เมื่อมีรายการใหม่</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="configNotificationEnabled" 
+                           class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                </div>
+                
+                <!-- Telegram Settings -->
+                <div id="telegramSettings" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fab fa-telegram text-blue-500 mr-1"></i>
+                            Telegram Bot Token
+                        </label>
+                        <input type="text" id="configTelegramBotToken" 
+                               placeholder="123456789:ABCDefGhIJKlmNOPqrSTuvWXYz"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        <p class="text-xs text-gray-500 mt-1">รับได้จาก @BotFather</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-users text-green-500 mr-1"></i>
+                            Telegram Chat ID
+                        </label>
+                        <input type="text" id="configTelegramChatId" 
+                               placeholder="-123456789"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        <p class="text-xs text-gray-500 mt-1">Chat ID ของกลุ่มหรือแชทส่วนตัว</p>
+                    </div>
+                </div>
+               
+                
+                <!-- Email Notifications -->
+                <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-envelope text-green-600 text-xl mr-3"></i>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">การแจ้งเตือนทางอีเมล</label>
+                            <p class="text-xs text-gray-500">แจ้งเตือนผ่านอีเมลเมื่อมีรายการใหม่</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="configEmailNotifications" 
+                           class="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-at text-purple-500 mr-1"></i>
+                        รายการอีเมลผู้รับ
+                    </label>
+                    <textarea id="configEmailList" rows="3"
+                              placeholder="admin@example.com, manager@example.com"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <p class="text-xs text-gray-500 mt-1">คั่นด้วยเครื่องหมายจุลภาค (,)</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Settings -->
+        <div class="border-b border-gray-200 pb-6">
+            <h4 class="text-md font-medium text-gray-800 mb-4">การตั้งค่าระบบ</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Work Hours -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-clock text-indigo-500 mr-1"></i>
+                        เวลาทำการ
+                    </label>
+                    <input type="text" id="configWorkHours" 
+                           placeholder="08:00-17:00"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    <p class="text-xs text-gray-500 mt-1">รูปแบบ: HH:MM-HH:MM</p>
+                </div>
+                
+                <!-- Session Timeout -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-stopwatch text-red-500 mr-1"></i>
+                        หมดเวลา Login (นาที)
+                    </label>
+                    <input type="number" id="configSessionTimeout" min="30" max="1440" value="120"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    <p class="text-xs text-gray-500 mt-1">30-1440 นาที (ค่าเริ่มต้น: 120)</p>
+                </div>
+            </div>
+            
+            <!-- Advanced Options -->
+            <div class="mt-6 space-y-4">
+                <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-user-cog text-yellow-600 text-xl mr-3"></i>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">มอบหมายงานอัตโนมัติ</label>
+                            <p class="text-xs text-gray-500">มอบหมายงานให้เจ้าหน้าที่โดยอัตโนมัติ</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="configAutoAssign" 
+                           class="w-5 h-5 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500">
+                </div>
+                
+                <div class="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-tools text-red-600 text-xl mr-3"></i>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">โหมดปรับปรุงระบบ</label>
+                            <p class="text-xs text-gray-500">ปิดระบบชั่วคราวเพื่อปรับปรุง</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="configMaintenanceMode" 
+                           class="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="flex justify-between items-center pt-6">
+            <div class="text-sm text-gray-500">
+                <i class="fas fa-info-circle mr-1"></i>
+                การเปลี่ยนแปลงจะมีผลทันทีหลังจากบันทึก
+            </div>
+            
+            <div class="flex space-x-3">
+                <button type="button" onclick="resetConfigForm()" 
+                        class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-2 rounded-lg transition-all duration-200 transform hover:scale-105">
+                    <i class="fas fa-undo mr-2"></i>รีเซ็ต
+                </button>
+                <button type="submit" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-all duration-200 transform hover:scale-105">
+                    <i class="fas fa-save mr-2"></i>บันทึกการตั้งค่า
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Add Location Modal -->
+<div id="addLocationModal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-800">เพิ่มสถานที่ใหม่</h3>
+            <button onclick="closeAddLocationModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <form id="locationForm" class="space-y-4">
+            <div>
+                <label for="locationBuilding" class="block text-sm font-medium text-gray-700 mb-2">
+                    ชื่ออาคาร *
+                </label>
+                <input type="text" id="locationBuilding" required
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                       placeholder="เช่น อาคาร A ชั้น 1">
+            </div>
+            
+            <div>
+                <label for="locationLocation" class="block text-sm font-medium text-gray-700 mb-2">
+                    ชื่อสถานที่ *
+                </label>
+                <input type="text" id="locationLocation" required
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                       placeholder="เช่น ห้องประชุม">
+            </div>
+            
+            <div>
+                <label for="locationDescription" class="block text-sm font-medium text-gray-700 mb-2">
+                    คำอธิบายเพิ่มเติม
+                </label>
+                <textarea id="locationDescription" rows="3"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                          placeholder="คำอธิบายเพิ่มเติม (ถ้ามี)"></textarea>
+            </div>
+            
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeAddLocationModal()" 
+                        class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-times mr-2"></i>ยกเลิก
+                </button>
+                <button type="submit" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-plus mr-2"></i>เพิ่มสถานที่
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Location Modal -->
+<div id="editLocationModal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-800">แก้ไขสถานที่</h3>
+            <button onclick="closeEditLocationModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <form id="editLocationForm" class="space-y-4">
+            <input type="hidden" id="editLocationId">
+            
+            <div>
+                <label for="editLocationBuilding" class="block text-sm font-medium text-gray-700 mb-2">
+                    ชื่ออาคาร *
+                </label>
+                <input type="text" id="editLocationBuilding" required
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            </div>
+            
+            <div>
+                <label for="editLocationLocation" class="block text-sm font-medium text-gray-700 mb-2">
+                    ชื่อสถานที่ *
+                </label>
+                <input type="text" id="editLocationLocation" required
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            </div>
+            
+            <div>
+                <label for="editLocationDescription" class="block text-sm font-medium text-gray-700 mb-2">
+                    คำอธิบายเพิ่มเติม
+                </label>
+                <textarea id="editLocationDescription" rows="3"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+            
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeEditLocationModal()" 
+                        class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-times mr-2"></i>ยกเลิก
+                </button>
+                <button type="submit" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-save mr-2"></i>บันทึกการแก้ไข
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Import Location Modal -->
+<div id="importLocationModal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-800">นำเข้าข้อมูลสถานที่</h3>
+            <button onclick="closeImportLocationModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="mb-4 p-4 bg-blue-50 rounded-lg">
+            <h4 class="text-sm font-medium text-blue-800 mb-2">รูปแบบไฟล์ CSV</h4>
+            <p class="text-xs text-blue-700 mb-2">ไฟล์ CSV ต้องมีคอลัมน์: building, location, description</p>
+            <button onclick="generateLocationCSVTemplate()" 
+                    class="text-blue-600 hover:text-blue-800 text-sm underline">
+                <i class="fas fa-download mr-1"></i>ดาวน์โหลด Template
+            </button>
+        </div>
+        
+        <form id="importLocationForm" class="space-y-4">
+            <div>
+                <label for="locationCsvFile" class="block text-sm font-medium text-gray-700 mb-2">
+                    เลือกไฟล์ CSV
+                </label>
+                <input type="file" id="locationCsvFile" accept=".csv" required
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            </div>
+            
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeImportLocationModal()" 
+                        class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-times mr-2"></i>ยกเลิก
+                </button>
+                <button type="submit" 
+                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-upload mr-2"></i>นำเข้าข้อมูล
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+  </main>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+          <div class="text-center mb-6">
+              <i class="fas fa-user-shield text-4xl text-indigo-600 mb-2"></i>
+              <h3 class="text-xl font-bold text-gray-800">เข้าสู่ระบบ Admin</h3>
+          </div>
+          
+          <form id="adminLoginForm" class="space-y-4">
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อผู้ใช้</label>
+                  <input type="text" id="adminUsername" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่าน</label>
+                  <input type="password" id="adminPassword" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              </div>
+              
+              <div class="flex space-x-3">
+                  <button type="button" onclick="closeAdminLogin()" 
+                          class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors">
+                      ยกเลิก
+                  </button>
+                  <button type="submit" 
+                          class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg transition-colors">
+                      เข้าสู่ระบบ
+                  </button>
+              </div>
+          </form>
+      </div>
+  </div>
+
+  <!-- Edit Record Modal - ปรับปรุงใหม่ -->
+<div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl w-full max-w-4xl max-h-screen overflow-hidden flex flex-col">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h3 class="text-xl font-bold text-gray-800">
+                <i class="fas fa-edit mr-2 text-indigo-600"></i>แก้ไขข้อมูลงาน
+            </h3>
+            <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Modal Content -->
+        <div class="modal-content flex-1">
+            <form id="editForm" class="space-y-6">
+                <input type="hidden" id="editId">
+                
+                <!-- Current Record Info -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-info-circle text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">ข้อมูลงานปัจจุบัน</h4>
+                            <p class="text-sm text-gray-600">รหัสงาน: <span id="editRecordId" class="font-medium">-</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Update Section -->
+                <div class="detail-section">
+                    <h4><i class="fas fa-tasks mr-2"></i>อัพเดทสถานะงาน</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">สถานะใหม่</label>
+                            <select id="editStatus" required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">เลือกสถานะ</option>
+                                <option value="🔵สำรวจหน้างาน/แก้ไข">🔵 สำรวจหน้างาน/แก้ไข</option>
+                                <option value="🟢จบงาน">🟢 จบงาน</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">วันที่คาดว่าเสร็จ</label>
+                            <input type="date" id="editDateAdmin" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Details Section -->
+                <div class="detail-section">
+                    <h4><i class="fas fa-clipboard-list mr-2"></i>รายละเอียดการดำเนินงาน</h4>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">รายละเอียดจาก Admin</label>
+                        <textarea id="editDetailsAdmin" rows="4" 
+                                  placeholder="ระบุรายละเอียดการดำเนินงาน เช่น&#10;- สำรวจหน้างานแล้ว พบปัญหา...&#10;- ดำเนินการแก้ไขโดย...&#10;- คาดว่าจะเสร็จภายใน..."
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"></textarea>
+                        <p class="text-xs text-gray-500 mt-1">รายละเอียดนี้จะแสดงให้ผู้แจ้งปัญหาเห็น</p>
+                    </div>
+                </div>
+
+<!-- Image Upload Section - แก้ไขข้อความ -->
+<div class="detail-section">
+    <h4><i class="fas fa-camera mr-2"></i>รูปภาพความคืบหน้า <span class="text-red-500">*</span></h4>
+    
+    <div class="border-2 border-dashed border-gray-300 rounded-lg hover:border-indigo-400 transition-colors">
+        <input type="file" id="editImageFile" accept="image/*" class="hidden" onchange="handleEditImageUpload(this)">
+        
+        <div id="editUploadArea" onclick="document.getElementById('editImageFile').click();" 
+             class="cursor-pointer p-6 text-center">
+            <div class="mb-4">
+                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400"></i>
+            </div>
+            <p class="text-gray-600 font-medium mb-1">คลิกเพื่ออัพโหลดรูปภาพ <span class="text-red-500">*จำเป็น</span></p>
+            <p class="text-sm text-gray-500">รองรับไฟล์ JPG, PNG, GIF, WebP (แนะนำขนาดไม่เกิน 5MB)</p>
+            <div class="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p class="text-xs text-yellow-800">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    <strong>จำเป็นต้องแนบรูปภาพ:</strong> เพื่อแสดงความคืบหน้าและใช้ในการตรวจสอบงาน
+                </p>
+            </div>
+        </div>
+        
+        <div id="editImagePreview" class="hidden p-4">
+            <div class="relative inline-block">
+                <img id="editPreviewImg" class="max-w-full h-48 object-contain mx-auto rounded-lg border border-gray-200">
+                <button type="button" onclick="removeEditImage()" 
+                        class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-colors">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+            <p class="text-center text-sm text-green-600 mt-2">
+                <i class="fas fa-check-circle mr-1"></i>
+                รูปภาพพร้อมอัพโหลด
+            </p>
+        </div>
+    </div>
+    
+    <!-- Image Requirements -->
+    <div class="mt-3 text-xs text-gray-600">
+        <div class="bg-gray-50 rounded-lg p-3">
+            <h6 class="font-medium text-gray-700 mb-2">
+                <i class="fas fa-info-circle mr-1 text-blue-500"></i>
+                คำแนะนำการแนบรูปภาพ:
+            </h6>
+            <ul class="space-y-1">
+                <li>• <strong>สำรวจหน้างาน:</strong> รูปปัญหาที่พบ, สภาพแวดล้อม, อุปกรณ์ที่ต้องซ่อม</li>
+                <li>• <strong>จบงาน:</strong> รูปหลังการแก้ไข, ผลงานที่เสร็จสิ้น</li>
+                <li>• <strong>คุณภาพ:</strong> รูปชัดเจน, มีแสงเพียงพอ, แสดงรายละเอียดที่สำคัญ</li>
+                <li>• <strong>ไฟล์:</strong> JPG, PNG, GIF, WebP ขนาดไม่เกิน 10MB</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+                <!-- Assignment Section -->
+                <div class="detail-section">
+                    <h4><i class="fas fa-user-tag mr-2"></i>การมอบหมายงาน</h4>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-user-shield text-blue-600 text-lg"></i>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">ผู้รับผิดชอบ</p>
+                                <p class="text-blue-800 font-semibold" id="editAssignedTo">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="bg-gray-50 rounded-lg p-4 border-l-4 border-indigo-500">
+                    <h5 class="font-medium text-gray-800 mb-2">
+                        <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>คำแนะนำ
+                    </h5>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>• เลือกสถานะที่เหมาะสมกับความคืบหน้าปัจจุบัน</li>
+                        <li>• ระบุรายละเอียดให้ชัดเจนเพื่อการติดตาม</li>
+                        <li>• แนบรูปภาพประกอบเพื่อแสดงความคืบหน้า</li>
+                        <li>• กำหนดวันที่เสร็จเพื่อการวางแผน</li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+            <button type="button" onclick="closeEditModal()" 
+                    class="px-6 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg transition-colors">
+                <i class="fas fa-times mr-2"></i>ยกเลิก
+            </button>
+            <button type="button" onclick="submitEditForm()" 
+                    class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors">
+                <i class="fas fa-save mr-2"></i>บันทึกการเปลี่ยนแปลง
+            </button>
+        </div>
+    </div>
+</div>
+
+  <!-- Record Detail Modal -->
+  <div id="recordDetailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-xl w-full max-w-6xl max-h-screen overflow-hidden flex flex-col">
+          <!-- Modal Header -->
+          <div class="modal-header">
+              <h3 class="text-xl font-bold text-gray-800">
+                  <i class="fas fa-info-circle mr-2 text-indigo-600"></i>รายละเอียดงาน
+              </h3>
+              <button onclick="closeRecordDetailModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                  <i class="fas fa-times text-xl"></i>
+              </button>
+          </div>
+          
+          <!-- Modal Content -->
+          <div class="modal-content flex-1">
+              <div id="recordDetailContent">
+                  <!-- Detail content will be populated here -->
+              </div>
+          </div>
+          
+          <!-- Modal Footer -->
+          <div class="modal-footer">
+              <button onclick="closeRecordDetailModal()" 
+                      class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg transition-colors">
+                  <i class="fas fa-times mr-2"></i>ปิด
+              </button>
+              <button id="editFromDetailBtn" onclick="editRecordFromDetail()" 
+                      class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors">
+                  <i class="fas fa-edit mr-2"></i>แก้ไข
+              </button>
+          </div>
+      </div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+          <div class="flex items-center justify-between mb-6">
+              <h3 class="text-xl font-bold text-gray-800">เพิ่มผู้ใช้ใหม่</h3>
+              <button onclick="closeAddUserModal()" class="text-gray-400 hover:text-gray-600">
+                  <i class="fas fa-times text-xl"></i>
+              </button>
+          </div>
+          
+          <form id="addUserForm" class="space-y-4">
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อผู้ใช้</label>
+                  <input type="text" id="newUsername" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่าน</label>
+                  <input type="password" id="newPassword" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล</label>
+                  <input type="text" id="newName" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">บทบาท</label>
+                  <select id="newRole" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                      <option value="">เลือกบทบาท</option>
+                      <option value="admin">ผู้ดูแลระบบ</option>
+                      <option value="fms">ผู้จัดการสิ่งอำนวยความสะดวก</option>
+                      <option value="manager">ผู้จัดการ</option>
+                      <option value="staff">เจ้าหน้าที่</option>
+                  </select>
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">สิทธิ์การใช้งาน</label>
+                  <div class="space-y-2">
+                      <label class="flex items-center">
+                          <input type="checkbox" class="permission-checkbox" value="view_all" 
+                                 class="w-4 h-4 text-indigo-600 border-gray-300 rounded">
+                          <span class="ml-2 text-sm text-gray-700">ดูข้อมูลทั้งหมด</span>
+                      </label>
+                      <label class="flex items-center">
+                          <input type="checkbox" class="permission-checkbox" value="update_records" 
+                                 class="w-4 h-4 text-indigo-600 border-gray-300 rounded">
+                          <span class="ml-2 text-sm text-gray-700">แก้ไขข้อมูลงาน</span>
+                      </label>
+                      <label class="flex items-center">
+                          <input type="checkbox" class="permission-checkbox" value="view_reports" 
+                                 class="w-4 h-4 text-indigo-600 border-gray-300 rounded">
+                          <span class="ml-2 text-sm text-gray-700">ดูรายงาน</span>
+                      </label>
+                      <label class="flex items-center">
+                          <input type="checkbox" class="permission-checkbox" value="view_dashboard" 
+                                 class="w-4 h-4 text-indigo-600 border-gray-300 rounded">
+                          <span class="ml-2 text-sm text-gray-700">ดูแดชบอร์ด</span>
+                      </label>
+                      <label class="flex items-center">
+                          <input type="checkbox" class="permission-checkbox" value="manage_users" 
+                                 class="w-4 h-4 text-indigo-600 border-gray-300 rounded">
+                          <span class="ml-2 text-sm text-gray-700">จัดการผู้ใช้</span>
+                      </label>
+                      <label class="flex items-center">
+                          <input type="checkbox" class="permission-checkbox" value="manage_config" 
+                                 class="w-4 h-4 text-indigo-600 border-gray-300 rounded">
+                          <span class="ml-2 text-sm text-gray-700">จัดการการตั้งค่า</span>
+                      </label>
+                  </div>
+              </div>
+              
+              <div class="flex space-x-3">
+                  <button type="button" onclick="closeAddUserModal()" 
+                          class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors">
+                      ยกเลิก
+                  </button>
+                  <button type="submit" 
+                          class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg transition-colors">
+                      เพิ่มผู้ใช้
+                  </button>
+              </div>
+          </form>
+      </div>
+  </div>
+
+  <!-- Tracking Modal -->
+  <div id="trackingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+      <div class="bg-white rounded-xl p-6 w-full max-w-4xl mx-4 max-h-screen overflow-y-auto">
+          <div class="flex items-center justify-between mb-6">
+              <h3 class="text-xl font-bold text-gray-800">
+                  <i class="fas fa-search mr-2 text-indigo-600"></i>ติดตามงาน
+              </h3>
+              <button onclick="closeTrackingModal()" class="text-gray-400 hover:text-gray-600">
+                  <i class="fas fa-times text-xl"></i>
+              </button>
+          </div>
+          
+          <div class="mb-6">
+              <div class="flex space-x-4">
+                  <input type="tel" id="trackingTel" placeholder="กรอกเบอร์โทรที่ใช้แจ้งปัญหา" 
+                         class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                  <button onclick="searchTracking()" 
+                          class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors">
+                      <i class="fas fa-search mr-2"></i>ค้นหา
+                  </button>
+              </div>
+          </div>
+
+          <div id="trackingResults" class="hidden">
+              <!-- Tracking results will be populated here -->
+          </div>
+      </div>
+  </div>
+
+<!-- Loading Overlay - แก้ไข z-index -->
+<div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[9999]">
+    <div class="bg-white rounded-lg p-6 text-center shadow-2xl">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+        <p class="text-gray-600 font-medium">กรุณารอสักครู่...</p>
+    </div>
+</div>
+
+<script>
+  // Location data from server - with improved error handling
+  let locationData = [];
+  try {
+      const rawData = <?= JSON.stringify(locations || []) ?>;
+      console.log('Raw location data received:', rawData);
+      
+      if (rawData && (Array.isArray(rawData) || typeof rawData === 'object')) {
+          locationData = Array.isArray(rawData) ? rawData : Object.values(rawData);
+          console.log('Location data processed successfully:', locationData.length, 'items');
+      } else {
+          console.warn('No valid location data, will load from server');
+          locationData = [];
+      }
+  } catch (error) {
+      console.error('Failed to process location data:', error);
+      locationData = [];
+  }
+</script>
+  
+<?!= include('core-utilities'); ?>
+<?!= include('user-management'); ?>
+<?!= include('form-handler'); ?>
+<?!= include('records-display'); ?>
+<?!= include('system-enhancement'); ?>
+<?!= include('location_ui'); ?>
+<?!= include('location'); ?>
+  
+</body>
+</html>
